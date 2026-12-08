@@ -265,6 +265,23 @@ in final quality into T7 _work/<lesson>/cache/<id>.<fingerprint>.mp4 (green on t
 changes only that question's fingerprint, so only it turns grey. Rendering is PAUSED at start; the page's "Start
 rendering" button fills the bar, "Pause" stops at once. The export reuses the cache (scripts/lib/geo-cache.mjs). Cache ≈
 290 MB per minute. Studio (live, no render) for checking edits; the preview page for watching smoothly.
+2026-12-08 additions:
+- Preview page = light: rendered questions play from a 720p copy (`<id>.<key>.light.mp4`, made after each render);
+  unrendered ones play LIVE (scripts/lib/preview-app.tsx = @remotion/player bundled by esbuild in memory, loaded only
+  when a live part is shown; the page reloads it by itself after a code edit, same frame). Badge says which.
+- Notes: "+ Note here" (or N) stores {part, seconds inside it, text} in T7 _work/<lesson>/notes.json (anchored to the
+  question, so re-timing doesn't move them). Read: `node scripts/notes.mjs <lesson> [--all | done <id>…]`.
+- Voice: `node scripts/geo-voice.mjs <lesson> <rec…> [--retranscribe]` → cleaned WAV + Whisper words in
+  _work/geo-voice/, script lines found with scripts/lib/align-lines.mjs (reusable for any scripted video: fuzzy
+  Hinglish, last take wins, inner pauses > 0.8 s → 0.3 s), src/geometry/voice.json (lines matched by TEXT, so editing
+  a line doesn't shift the rest), report <lesson>-fit.md. Transcript: `node scripts/geo-transcript.mjs <lesson>`.
+- Camera fit (engine.ts `autoFrame`, used in lessons.ts): every frame() is a shot keyed by its start time; the lesson
+  is built, anything drawn during a shot that sticks out (frame edge, Q label, a step pop-up while it shows) is added
+  to that shot, built again (2–3 builds, ~0.3 s). A shot with a hand-set zoom is left alone. The protractor close-up
+  returns to the shot it left.
+- Labels: paper-white rim (GeoVideo MarkView) + more spots for lengths/angles (ends of a line, wider round a corner).
+- Check: `node scripts/geo-check.mjs <lesson> [--q N] [--json]` = cut off, under Q label / pop-up, labels overlapping,
+  sheet problems ("to fix", export refuses: `geo-render.mjs --force` to override) + lines touching labels ("look").
 When: tutorial videos of geometry, a reel moment that explains a shape. When NOT: anything that isn't drawn with
 instruments; never add colour, notes or subtitles on the sheet (rules.md "Geometry tutorials").
 

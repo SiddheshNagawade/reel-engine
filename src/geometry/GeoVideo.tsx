@@ -136,7 +136,10 @@ const MarkView: React.FC<{s: Shape; t: number}> = ({s, t}) => {
           <clipPath id={id}>
             <rect x={x - w / 2} y={y - fs} width={w * p} height={fs * 2} />
           </clipPath>
-          <text x={x} y={y} clipPath={`url(#${id})`} textAnchor="middle" dominantBaseline="central" fontFamily={F.hand} fontWeight={s.soft ? 400 : 700} fontSize={fs} fill={s.soft ? '#5c5c62' : COL.ink}>
+          {/* a thin paper-white rim round the letters: a line that runs into a label stops just short of it, the way a
+              draughtsman breaks a line for its text (2026-12-08), so a crowded figure stays readable */}
+          <text x={x} y={y} clipPath={`url(#${id})`} textAnchor="middle" dominantBaseline="central" fontFamily={F.hand} fontWeight={s.soft ? 400 : 700} fontSize={fs} fill={s.soft ? '#5c5c62' : COL.ink}
+            stroke="#ffffff" strokeWidth={fs * 0.26} strokeLinejoin="round" paintOrder="stroke">
             {s.text}
           </text>
         </g>

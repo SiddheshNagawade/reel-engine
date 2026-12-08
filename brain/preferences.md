@@ -365,3 +365,8 @@ visual scenes (multiply, same, breakup, versus, fork, year), underwater fish + r
   my tokens"; wants to see it before rendering, on any device, and have one specific thing edited without redoing
   the whole. → Remotion Studio is THE preview for every video type (reels via the editor, long-form, vlog pieces,
   geometry with one entry per question), reachable from his phone on the same Wi-Fi; preview first, render once.
+- Workflow (2026-12-08): "I have some tokens left… make things better over here", then "make anything very, very
+  lightweight and easy to load". → preview page rebuilt light (6 KB page, 720p copies ≈ 10× smaller, live view in
+  the browser for unrendered parts, loaded only when needed), timestamped notes for me on the page, voice-fit tool
+  (geo-voice) + transcript generated from the code, layout checker (geo-check) and the engine's automatic camera fit
+  (43 layout problems → 0 to fix). Rule: geometry section of rules.md.

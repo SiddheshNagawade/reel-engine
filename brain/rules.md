@@ -293,4 +293,14 @@ sections at the moment of the decision.
   T7 cache, green when done; he starts/pauses rendering himself; edits re-render only the changed question). Export =
   `node scripts/geo-render.mjs <lesson>` (joins the cache). Never one 33-minute render (it crashed and hung).
   While he is still giving edits, rendering stays paused (2026-11-25: "stop the local renders, I'll see the preview").
+- 2026-12-08 ("make things better", "very, very lightweight and easy to load"): the preview page is 6 KB and plays
+  light 720p copies of rendered questions; parts not rendered yet play in a LIVE view drawn in the browser (loaded only
+  when needed). He leaves notes at a moment ("+ Note here" / key N); "I left notes" → `node scripts/notes.mjs <lesson>`
+  first, fix only those spots, mark them done on the page.
+- His voice-over: `node scripts/geo-voice.mjs <lesson> <recording…>` fits the video to it (each numbered transcript
+  line = one line of the video, last take wins, long pauses shortened); lines he skipped are marked ⚠ in the
+  transcript for pickups (record just those, run again with both files). Never re-time by hand.
+- Layout is checked by numbers, not by eye: the engine widens a shot by itself until nothing drawn in it is cut off
+  or under the corner pop-up (camera fit), labels have a paper-white rim so a crossing line stops short of the
+  letters, and `node scripts/geo-check.mjs <lesson>` must say "0 to fix" (the export refuses otherwise).
 

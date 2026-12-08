@@ -44,6 +44,8 @@ export const ease = (e: Ease, p: number) => EASES[e](Math.max(0, Math.min(1, p))
 type Num = Record<string, number>;
 export class Track<T extends Num> {
   keys: {t: number; v: T; e: Ease}[] = [];
+  /** when each move starts (the camera fit needs to know how long a shot is held) */
+  starts: number[] = [];
   constructor(public init: T) {}
   last(): T {
     return this.keys.length ? this.keys[this.keys.length - 1].v : this.init;
@@ -51,6 +53,7 @@ export class Track<T extends Num> {
   /** glide from the current value (held until t0) to v, arriving at t0 + dur */
   to(t0: number, dur: number, v: Partial<T>, e: Ease = 'io') {
     const cur = this.valueAt(t0);
+    this.starts.push(t0);
     this.keys.push({t: t0, v: cur, e: 'lin'});
     this.keys.push({t: t0 + Math.max(0.001, dur), v: {...cur, ...v} as T, e});
     this.keys.sort((a, b) => a.t - b.t);
@@ -106,6 +109,8 @@ export const speechSec = (s: string) => Math.max(1.1, s.trim().split(/\s+/).leng
 type ToolName = 'compass' | 'scale' | 'pencil' | 'protractor' | 'eraser';
 const TOOLS: ToolName[] = ['compass', 'scale', 'pencil', 'protractor', 'eraser'];
 
+type Cam = {x: number; y: number; zoom: number; tilt: number; rot: number};
+
 export class Lesson {
   t = 0.6;
   speed = 1;
@@ -126,6 +131,11 @@ export class Lesson {
   fades: Fade[] = [];
   voice: {t: number; from: number; to: number}[] = [];
   private g?: Guide;
+  /** CAMERA FIT (2026-12-08): extra points per shot, keyed by the shot's start time in ms (set by autoFrame) */
+  static nextFit?: Map<number, Pt[]>;
+  private fit = Lesson.nextFit;
+  /** every shot frame() makes: its start, its key, whether the zoom was chosen by hand (then it is left alone) */
+  shots: {t: number; key: number; free: boolean; to: Cam}[] = [];
   constructor(public name = '') {}
 
   d(s: number) {
@@ -211,6 +221,11 @@ export class Lesson {
   /** frame a set of points: the figure sits in the area right of the corner guide */
   frame(pts: Pt[], opts: {pad?: number; dur?: number; zoom?: number; tilt?: number; rot?: number; full?: boolean; wait?: boolean} = {}) {
     const pad = opts.pad ?? 50;
+    const key = Math.round(this.t * 1000), free = opts.zoom === undefined;
+    const extra = free ? this.fit?.get(key) : undefined;
+    if (extra) pts = [...pts, ...extra];
+    const shot = {t: this.t, key, free, to: this.cam.last()};
+    this.shots.push(shot);
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
     // no side panel any more (his verdict 2026-11-25: steps are short pop-ups), the figure gets the whole frame;
@@ -219,7 +234,9 @@ export class Lesson {
     // the corner Q label + step pop-up
     const availW = 1920 - 200, availH = 1080 - 230;
     const zoom = opts.zoom ?? Math.min(3, availW / (x1 - x0), availH / (y1 - y0));
-    this.camTo({x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 55 / zoom, zoom, tilt: opts.tilt ?? 4, rot: opts.rot ?? 0}, opts.dur ?? 1.4);
+    const to = {x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 55 / zoom, zoom, tilt: opts.tilt ?? 4, rot: opts.rot ?? 0};
+    this.camTo(to, opts.dur ?? 1.4);
+    shot.to = to;
     if (opts.wait) this.t += this.d(opts.dur ?? 1.4);
   }
 
@@ -403,6 +420,7 @@ export class Lesson {
     const cam0 = this.cam.last(), R = 5.6 * CM;
     const vw = 960 / cam0.zoom, vh = 540 / cam0.zoom, top = cam0.y - vh + 230 / cam0.zoom;
     const outside = v.x - R < cam0.x - vw || v.x + R > cam0.x + vw || v.y - R < top || v.y + R > cam0.y + vh;
+    const back = this.shots.at(-1); // the shot the close-up leaves (camera fit)
     if (outside) {
       // one focus at a time: frame the half-disc itself, centred
       const half = [v, polar(v, R, base), polar(v, R, base + s * 45), polar(v, R, base + s * 90), polar(v, R, base + s * 135), polar(v, R, base + s * 180)];
@@ -430,7 +448,11 @@ export class Lesson {
     this.use('protractor', s0, this.t);
     this.protractor.to(this.t + 0.6, 0.01, {hl: 0});
     this.cuts.protractor.push(this.t);
-    if (outside) this.camTo({x: cam0.x, y: cam0.y, zoom: cam0.zoom, tilt: cam0.tilt}, 1);
+    if (outside) {
+      // back to the shot it left: what is drawn from here on belongs to that shot (camera fit)
+      if (back) this.shots.push({t: this.t, key: back.key, free: true, to: cam0});
+      this.camTo({x: cam0.x, y: cam0.y, zoom: cam0.zoom, tilt: cam0.tilt}, 1);
+    }
     return m;
   }
   /** ERASER pass (his idea 2026-11-25): rubs over the construction so it turns light; what is drawn after it
@@ -467,7 +489,8 @@ export class Lesson {
   dim(a: Pt, b: Pt, text: string, side: 1 | -1 = 1) {
     const L = dist(a, b), u = {x: (b.x - a.x) / L, y: (b.y - a.y) / L}, n = {x: -u.y * side, y: u.x * side};
     const cands: Cand[] = [];
-    [0.5, 0.36, 0.64, 0.25, 0.75].forEach((f, i) =>
+    // middle first; near the ends only when the middle is crowded (a ladder of lines crossing it)
+    [0.5, 0.36, 0.64, 0.25, 0.75, 0.13, 0.87].forEach((f, i) =>
       [27, 38, 52].forEach((off, j) =>
         [1, -1].forEach((sd) => {
           const c = add(lerpPt(a, b, f), mul(n, sd * (off + Math.abs(n.x) * text.length * 6.5)));
@@ -484,8 +507,8 @@ export class Lesson {
     this.shapes.push({k: 'arc', c: v, r, a0, a1, style: 'build', t0: this.t, t1: this.t + this.d(0.35), e: 'out'});
     const m = (a0 + a1) / 2, span = Math.abs(a1 - a0);
     const cands: Cand[] = [];
-    [r + 30, r + 44, r + 60, r + 80].forEach((rr, i) =>
-      [0, -0.22, 0.22].forEach((f, j) => {
+    [r + 30, r + 44, r + 60, r + 80, r + 105].forEach((rr, i) =>
+      [0, -0.22, 0.22, -0.34, 0.34].forEach((f, j) => {
         const c = polar(v, rr + (span < 40 ? 14 : 0), m + f * span);
         cands.push({x: c.x, y: c.y, pref: i * 6 + j * 4});
       }),
@@ -658,4 +681,84 @@ export class Lesson {
       placed.push({x0: best.x - w / 2, y0: best.y - h / 2, x1: best.x + w / 2, y1: best.y + h / 2});
     }
   }
+}
+
+// ---------- camera fit ----------
+/** CAMERA FIT (2026-12-08, found by scripts/geo-check.mjs: arcs below a base ran off the bottom of the frame, a
+ *  letter hid under the step pop-up). Each question frames the points its author listed; anything else drawn while
+ *  that shot is held (construction arcs, a label, an extended line) can stick out. autoFrame builds the lesson, finds
+ *  those pieces (outside the frame, or under the corner pop-up / Q label), and builds it again with them added to that
+ *  shot, until nothing sticks out. Shots are keyed by their start time: the timeline never depends on the camera, so
+ *  the keys stay the same between builds. A shot whose zoom was set by hand is left alone. */
+const SAFE = {x0: 40, y0: 40, x1: 1880, y1: 1040};
+const QLABEL = {x1: 240, y1: 100}; // the corner "Q7"
+/** where each step pop-up sits on screen and while it shows (GeoVideo StepToast: left 84, top 104, 38 px text up to
+ *  900 px wide, an optional recap line) */
+function popups(L: Lesson) {
+  return L.guides.flatMap((g) => g.cur.filter((c) => c.i < g.steps.length).map((c) => {
+    const next = g.cur.find((x) => x.t > c.t), len = g.steps[c.i].length, rows = Math.ceil((len * 20.5) / 900);
+    const extra = g.recap.some((r) => Math.abs(r.t0 - c.t) < 0.6);
+    return {t0: c.t, t1: Math.min(c.t + 3.2, next ? next.t : 1e9, g.t1) + 0.45, x1: 84 + Math.min(900, len * 20.5 + 10) + 16,
+      y1: 104 + 26 + 8 + 47.5 * rows + (extra ? 40 : 0) + 14};
+  }));
+}
+export function autoFrame(make: () => Lesson, rounds = 6): Lesson {
+  const fit = new Map<number, Pt[]>();
+  let L = make();
+  for (let r = 1; r < rounds; r++) {
+    const more = overflow(L);
+    if (!more.size) break;
+    for (const [k, pts] of more) fit.set(k, [...(fit.get(k) ?? []), ...pts]);
+    Lesson.nextFit = fit;
+    try {
+      L = make();
+    } finally {
+      Lesson.nextFit = undefined;
+    }
+  }
+  return L;
+}
+function overflow(L: Lesson): Map<number, Pt[]> {
+  const out = new Map<number, Pt[]>();
+  const starts = [...L.cam.starts].sort((a, b) => a - b), pops = popups(L);
+  for (const sh of L.shots) {
+    if (!sh.free) continue;
+    const end = starts.find((t) => t > sh.t + 1e-6) ?? L.t;
+    const g = L.guides.find((x) => sh.t >= x.t0 - 1e-6 && sh.t < x.t1);
+    const c = sh.to, rr = (c.rot * Math.PI) / 180, cos = Math.cos(rr), sin = Math.sin(rr);
+    const scr = (p: Pt) => ({x: 960 + c.zoom * ((p.x - c.x) * cos - (p.y - c.y) * sin), y: 540 + c.zoom * ((p.x - c.x) * sin + (p.y - c.y) * cos)});
+    // pop-ups that show while the camera holds this shot
+    const shown = pops.filter((u) => u.t1 > sh.t + 0.5 && u.t0 < end);
+    const Z = Math.max(0.62, Math.min(1.25, Math.pow(2 / c.zoom, 0.7))); // marks scale (GeoVideo)
+    const add: Pt[] = [];
+    for (const s of L.shapes) {
+      if (s.t0 >= end) continue;
+      // drawn during this shot: must be fully in frame. Drawn earlier in the question: still on the paper, so it
+      // must not hide under a pop-up (a deliberate crop of it at the frame edge is fine)
+      const inShot = s.t0 >= sh.t - 1e-6, onPaper = !!g && s.t0 >= g.t0;
+      if (!inShot && !onPaper) continue;
+      let pts: Pt[];
+      if (s.k === 'seg') pts = Array.from({length: 9}, (_, i) => lerpPt(s.a, s.b, i / 8));
+      else if (s.k === 'arc') pts = Array.from({length: 25}, (_, i) => polar(s.c, s.r, s.a0 + ((s.a1 - s.a0) * i) / 24));
+      else if (s.k === 'dot') pts = [s.p];
+      else if (s.k === 'label') {
+        const at = s.at ?? {x: s.p.x + s.dx * 0.85, y: s.p.y + s.dy * 0.85};
+        const fs = (s.size ?? 31) * Z, w = (fs * 0.62 * s.text.length + 10) / 2, h = fs * 0.5;
+        pts = [{x: at.x - w, y: at.y - h}, {x: at.x + w, y: at.y - h}, {x: at.x - w, y: at.y + h}, {x: at.x + w, y: at.y + h}];
+      } else continue;
+      for (const p of pts) {
+        const q = scr(p);
+        if (inShot && (q.x < SAFE.x0 || q.x > SAFE.x1 || q.y < SAFE.y0 || q.y > SAFE.y1)) add.push(p);
+        else if (q.x < QLABEL.x1 && q.y < QLABEL.y1) add.push(p);
+        else {
+          // under a pop-up: frame() keeps a strip at the top that a one-line pop-up fits in; a taller one needs the
+          // drawing lower, so the hint is a point ABOVE it (by the pop-up's extra height)
+          const u = shown.find((x) => x.t1 > s.t0 && q.x > 70 && q.x < x.x1 && q.y < x.y1);
+          if (u) add.push({x: p.x, y: p.y - Math.max(30, u.y1 - 195) / c.zoom});
+        }
+      }
+    }
+    if (add.length) out.set(sh.key, [...(out.get(sh.key) ?? []), ...add]);
+  }
+  return out;
 }
