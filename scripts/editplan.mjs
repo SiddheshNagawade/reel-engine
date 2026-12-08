@@ -1,5 +1,5 @@
 // Edit plan: create it, see which pass is next, and run the automatic checks.
-//   node scripts/editplan.mjs <name> init --kind reel|vlog|process   → _work/<name>/plan.md (passes + technique checklists)
+//   node scripts/editplan.mjs <name> init --kind reel|vlog|process [--genre gamedev]   → _work/<name>/plan.md (passes + technique checklists)
 //   node scripts/editplan.mjs <name>                                 → status: done / next / what blocks the render
 //   node scripts/editplan.mjs <name> check [--edit vlog.json] [--gap 6]
 //        the rules a computer can check (fast-forward, emoji, repeated meme sounds, transitions inside a shot, short shots…)
@@ -54,7 +54,7 @@ if (cmd === 'init') {
   if (fs.existsSync(planFile(work))) {
     console.log(`Plan already exists: ${planFile(work)}`);
   } else {
-    fs.writeFileSync(planFile(work), template(name, kind));
+    fs.writeFileSync(planFile(work), template(name, kind, opt('--genre', '') || undefined));
     console.log(`✅ ${planFile(work)}\n   Start with pass 0 (story). One pass at a time.`);
   }
   process.exit(0);
@@ -104,15 +104,16 @@ if (cmd === 'brief') {
   const out = [];
   out.push(`════ BRIEFING: ${pass === 'start' ? `start of ${name} (${kind})` : `pass ${PASSES.indexOf(p)} · ${p.title}`} ════`);
   if (p) out.push(`QUESTION: ${p.ask}`);
-  const rules = rulesFor(pass, kind);
+  const genre = plan?.genre ?? (opt('--genre', '') || null); // e.g. gamedev: that playbook joins the briefings
+  const rules = rulesFor(pass, kind, genre);
   if (rules) out.push(`\n──── RULES (brain/rules.md) ────\n${rules}`);
-  const reads = (READS[pass] ?? []).filter(([, , kinds]) => !kinds || kinds.includes(kind)).map(([f, h]) => {
+  const reads = (READS[pass] ?? []).filter(([, , kinds]) => !kinds || kinds.includes(kind) || (genre && kinds.includes(genre))).map(([f, h]) => {
     const t = section(f, h);
     return t ? `[${f}]\n${t}` : '';
   }).filter(Boolean);
   if (reads.length) out.push(`\n──── PLAYBOOK ────\n${reads.join('\n\n')}`);
   if (p) {
-    const list = passTechniques(pass, kind);
+    const list = passTechniques(pass, kind, genre);
     const state = plan?.passes[pass];
     if (list.length) out.push(`\n──── TECHNIQUES TO CONSIDER (mark each in plan.md) ────\n${list.map((t) => `- ${t.name}: ${t.when}\n    how: ${t.how}`).join('\n')}` +
       (state?.unchecked?.length ? `\n  still unmarked: ${state.unchecked.join(' · ')}` : ''));

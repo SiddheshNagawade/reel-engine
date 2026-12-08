@@ -13,9 +13,12 @@ export const useGateWeave = () => {
   return `translate(${x}px, ${y}px) rotate(${r}deg) scale(1.01)`;
 };
 
-export const FilmTreatment: React.FC = () => {
+// amount: 0–1 (an art world brings its own paper/print texture, so the film look steps back while it is on)
+export const FilmTreatment: React.FC<{amount?: number}> = ({amount = 1}) => {
   const frame = useCurrentFrame();
-  const f = style.film;
+  const f0 = style.film;
+  if (amount <= 0) return null;
+  const f = {...f0, warmth: f0.warmth * amount, vignette: f0.vignette * amount, scanlines: f0.scanlines * amount, grain: f0.grain * amount};
   const seed = Math.floor(frame / 2); // grain refreshes every 2 frames, like real film at 24-ish fps
   return (
     <>

@@ -39,6 +39,8 @@ Rule: a moment needs X → check HAVE → PORT → IDEA → only then build from
 - HAVE: direction.illos (printer, globe, satellite, bulb, coins, beaker, clock, stamp, document, any SVG drawn on,
   routes, swarms, travel), direction.iso (isometric 3D-look scenes), vector character in footage (npm run char),
   props stuck to face/hands, stickers, bubbles, labels (motion-graphics skill).
+- HAVE: hand-drawn layer (direction.art, brain/handdrawn.md): doodles that draw themselves with line boil, doodle
+  animals (cat / pigeon / frog, 18 acts), world props (pow burst, pixel HUD, rubber stamp).
 - PORT anatomy-figures (MIT, `anatomy-figures/dist`): 52 detailed isometric machine figures as React components
   (Turbofan, PowerStation, Forge, Reactor, Watch, Computer, GlassFurnace, Tokamak, Seasons, Dns, HashMap…), themeable
   (light, paper, blueprint, sepia, dark). Good for "how a machine/system works".
@@ -87,6 +89,8 @@ Rule: a moment needs X → check HAVE → PORT → IDEA → only then build from
 
 ## Backgrounds, effects, look {look,visuals}
 - HAVE: film look (grain, glow, vignette), light burst/glitch flash, subject separation (direction.separate).
+- HAVE: art worlds on his footage (direction.art.worlds): pencil sketch, comic, pixel game, riso print, scrapbook
+  photo; morph / pencil-wipe / cut in; captions follow the world.
 - HAVE (ported, direction.kit): remocn confetti (`use: 'confetti'`), speed-lines (`'speedlines'`, focus/trail).
 - PORT remocn shaders (WebGL, check render cost first): mesh gradients (dusk, ember, ink, lagoon, mint, peach,
   synthwave…), grain gradients, liquid metal, god rays, light tunnel, smoke ring, water, caustics, voronoi; and

@@ -285,3 +285,28 @@ rendering" button fills the bar, "Pause" stops at once. The export reuses the ca
 When: tutorial videos of geometry, a reel moment that explains a shape. When NOT: anything that isn't drawn with
 instruments; never add colour, notes or subtitles on the sheet (rules.md "Geometry tutorials").
 
+## Hand-drawn layer: doodles, doodle animals, art worlds (src/art, direction.art), 2026-12-08
+What: everything drawn by "hand" with line boil (each line redrawn every 2–3 frames, thickness changing too), drawn
+on with pen speed, poses on twos. Full guide: brain/handdrawn.md. Field: `direction.art = {worlds, pieces, palettes,
+captions}` → scripts/lib/art.mjs (word-timed; `<name>Word` → `<name>At` seconds; `acts[].word`) → edit.art →
+Reel.tsx (ArtWorld around the footage + b-roll, ArtPieces under the captions, the film look steps back inside a world).
+- Doodle kit (src/art/hand.tsx + ink.tsx): arrow, circle, underline, cross, check, star, sparkle, heart, exclaim,
+  question, swirl, burst, box, frame, scribble, brace, motion, highlight, bubble, note, words, icon (any Lucide icon
+  redrawn by hand). Nibs: pencil, marker, ink, brush, crayon, chalk (perfect-freehand + roughjs).
+- Doodle animals (src/art/buddy.tsx, piece `buddy`): species cat / pigeon / frog (wonky on purpose), 18 acts (walk,
+  run, wave, point, think, shock, celebrate, facepalm, laugh, type, sad, angry, love, shrug, sleep, sign, peek, idle),
+  `says` bubble, accessory headphones/cap, white sticker edge on footage. Exported BUDDY_SPECIES / BUDDY_ACTS.
+- Worlds (src/art/worlds.tsx, SVG filters on his real footage): sketch, comic, pixel, riso, scrapbook; enter/exit
+  morph | wipe (pencil line) | cut; every look value a param. Captions follow the world (src/art/captions.tsx);
+  `theme.captionStyle: 'hand'` = hand lettering on normal footage.
+- World props (src/art/props.tsx): `pow` (comic SFX burst), `hud` (pixel hearts / score / LEVEL UP), `stamp`.
+- Sounds by meaning are automatic (art.mjs: pencil strokes for doodles, paper for notes, pop for bubbles, each
+  world's own arrival sound); `sound: null` mutes, `sound: '<folder|catalog id>'` overrides.
+- Studio folder "Art": art-hand, art-cast (the 3 animals side by side), art-buddy, art-buddy-footage, art-worlds,
+  art-gamedev (a devlog moment with BUG! burst, pixel world + HUD, scrapbook + stamp).
+Gotcha (SVG filters): feComposite arithmetic also acts on ALPHA; a plain "g2 − g1" has alpha 0 and draws nothing.
+Subtract as g2 + (1 − g1) − 1 (core.tsx DogLines). Debug a filter by bundling with esbuild + renderToStaticMarkup.
+Halftone/riso dots are 1-px points: judge worlds at full size (a `--scale 0.35` still loses the riso blue ink).
+When: hand-made feel, devlogs, diary/journey videos, explaining by pointing. When NOT: every reel by default (a world
+is a story beat), over his face, several doodles at once, Designomics long-form (its look is modern type + 3D depth).
+

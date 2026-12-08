@@ -12,22 +12,27 @@ export const READS = {
   start: [['brain/edit-layers.md', 'Enforced'], ['brain/principles.md', '8. Checklist']],
   story: [['brain/hooks.md', 'His hook rules'], ['brain/hooks.md', 'The 4 hook mistakes check'], ['brain/hooks.md', 'The 3-second formula'], ['brain/hooks.md', '3. Cold open'],
     ['brain/content-brief.md', '3. Five-beat', ['reel']], ['brain/content-brief.md', '10. Story craft'], ['brain/explainers.md', 'Story shape'],
-    ['brain/vlog.md', 'His notes on the first look', ['vlog']], ['brain/process-videos.md', 'The process that worked', ['process']]],
+    ['brain/vlog.md', 'His notes on the first look', ['vlog']], ['brain/process-videos.md', 'The process that worked', ['process']],
+    ['brain/gamedev.md', 'His game', ['gamedev']], ['brain/gamedev.md', 'Two kinds of video', ['gamedev']], ['brain/gamedev.md', 'What works', ['gamedev']],
+    ['brain/gamedev.md', 'What flops', ['gamedev']], ['brain/gamedev.md', 'Story shapes', ['gamedev']], ['brain/gamedev.md', 'Promo shorts', ['gamedev']], ['brain/gamedev.md', 'Hooks for game videos', ['gamedev']]],
   cuts: [['brain/craft.md', 'The cut vocabulary'], ['brain/craft.md', 'Built 2026-10-12'], ['brain/process-videos.md', 'Craft rules', ['process']],
     ['brain/vlog.md', 'Cuts + graphics', ['vlog']]],
   captions: [['brain/edit-layers.md', 'Pass 1'], ['brain/principles.md', '5. Captions']],
   visuals: [['brain/edit-layers.md', 'Pass 2'], ['brain/memes.md', 'When a meme belongs'], ['brain/memes.md', 'How to show it'], ['brain/motion-design.md', 'Mood first'], ['brain/motion-design.md', 'Frame grammar'],
     ['brain/expensive.md', 'The core idea'], ['brain/pablo.md', 'When it fits'], ['brain/explainers.md', 'How I\'d use it for him'], ['brain/explainers.md', 'Gaps in our toolkit'], ['brain/explainers.md', 'Rules for his explainers'],
-    ['brain/animation-system.md', '1. The one law'], ['brain/animation-system.md', '2. The method'], ['brain/animation-system.md', '3. Motion dictionary'], ['brain/animation-system.md', '7. One main element'], ['brain/iso.md', 'When to use it']],
+    ['brain/animation-system.md', '1. The one law'], ['brain/animation-system.md', '2. The method'], ['brain/animation-system.md', '3. Motion dictionary'], ['brain/animation-system.md', '7. One main element'], ['brain/iso.md', 'When to use it'],
+    ['brain/handdrawn.md', 'Why it feels hand-made'], ['brain/handdrawn.md', 'Which world'], ['brain/handdrawn.md', 'The doodle animals'], ['brain/handdrawn.md', 'Rules of use'],
+    ['brain/gamedev.md', 'Visual grammar', ['gamedev']]],
   layout: [['brain/edit-layers.md', 'Pass 3'], ['brain/explainers.md', 'Face vs graphics'], ['brain/explainers.md', 'What they do'], ['brain/canvas.md', 'What it can do'], ['brain/canvas.md', 'When to use it']],
   connectors: [['brain/edit-layers.md', 'Pass 4']],
   depth: [['brain/edit-layers.md', 'Pass 5']],
   motion: [['brain/edit-layers.md', 'Pass 6'], ['brain/explainers.md', 'Animation vocabulary'], ['brain/animation-system.md', '4. How things enter'], ['brain/animation-system.md', '5. Scene-to-scene'], ['brain/animation-system.md', '6. Timing'], ['brain/motion-design.md', 'Motion vocabulary'], ['brain/pablo.md', 'The method'], ['brain/canvas.md', 'When to use it']],
-  look: [['brain/color.md', 'Rules'], ['brain/color.md', 'Status']],
-  sound: [['brain/edit-layers.md', 'Pass 7'], ['brain/memes.md', 'When a meme belongs'], ['brain/sounds.md', 'Moment → sound'], ['brain/sounds.md', 'Rules'], ['brain/sounds.md', 'Music by mood'], ['brain/sounds.md', 'Silence and transitions']],
+  look: [['brain/color.md', 'Rules'], ['brain/color.md', 'Status'], ['brain/handdrawn.md', 'Which world']],
+  sound: [['brain/edit-layers.md', 'Pass 7'], ['brain/memes.md', 'When a meme belongs'], ['brain/sounds.md', 'Moment → sound'], ['brain/sounds.md', 'Rules'], ['brain/sounds.md', 'Music by mood'], ['brain/sounds.md', 'Silence and transitions'], ['brain/gamedev.md', 'Sound', ['gamedev']]],
   density: [['brain/edit-layers.md', 'Pass 8'], ['brain/principles.md', '3. Pattern interrupts']],
   asks: [['brain/edit-layers.md', 'Pass 9']],
-  viewer: [['brain/edit-layers.md', 'Pass 10'], ['brain/principles.md', '8. Checklist'], ['brain/posting.md', 'Instagram caption'], ['brain/posting.md', 'YouTube Shorts']],
+  viewer: [['brain/edit-layers.md', 'Pass 10'], ['brain/principles.md', '8. Checklist'], ['brain/posting.md', 'Instagram caption'], ['brain/posting.md', 'YouTube Shorts'],
+    ['brain/gamedev.md', 'Before posting', ['gamedev']]],
 };
 // The toolbox (brain/toolbox.md): every pass also sees what can make its ideas (HAVE / PORT from a repo on the T7 / IDEA),
 // so a missing tool is never a reason to skip an idea.
@@ -53,12 +58,12 @@ export function section(file, start) {
 }
 
 // rules.md sections tagged {pass,…} (or {all} for the start briefing)
-export function rulesFor(pass, kind) {
+export function rulesFor(pass, kind, genre) {
   const text = fs.existsSync('brain/rules.md') ? fs.readFileSync('brain/rules.md', 'utf8') : '';
   return text.split(/^## /m).slice(1).filter((c) => {
     const [tagPart, kindPart] = (/\{([a-z,;]+)\}/.exec(c.split('\n')[0])?.[1] ?? '').split(';');
     const tags = tagPart.split(',');
-    if (kindPart && kind && !kindPart.split(',').includes(kind)) return false; // e.g. vlog-only rules in a reel briefing
+    if (kindPart && kind && !kindPart.split(',').some((k) => k === kind || k === genre)) return false; // e.g. vlog-only rules in a reel briefing
     return pass === 'start' ? tags.includes('all') : tags.includes(pass);
   }).map((c) => `## ${c.trim()}`).join('\n\n');
 }

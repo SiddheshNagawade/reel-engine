@@ -370,3 +370,14 @@ visual scenes (multiply, same, breakup, versus, fork, year), underwater fish + r
   the browser for unrendered parts, loaded only when needed), timestamped notes for me on the page, voice-fit tool
   (geo-voice) + transcript generated from the code, layout checker (geo-check) and the engine's automatic camera fit
   (43 layout problems → 0 to fix). Rule: geometry section of rules.md.
+- Hand-drawn + game dev (2026-12-08): "be very creative instead of following and using very layouty thing… find
+  different art styles for different kinds of videos"; then "I'm making one game… I want to make it more famous…
+  shorts… editing should not look AI generated or too blocky, too layoutish. Hand drawn elements, hand drawn
+  illustrations… a character being animated… made by human". → built the hand-drawn layer (src/art: doodle kit,
+  doodle character, 5 art worlds on his footage, world props, world captions; direction.art) and brain/gamedev.md
+  (devlogs + promo shorts) + brain/handdrawn.md.
+- Character verdict (2026-12-08): the first doodle character looked "very common" → "use some animal… a little more
+  abstract and not very correct"; and hand-drawn animation should JITTER: "the same lines are drawn but they are not
+  same… even if the circle stays in one place, it feels like it is moving". → three wonky animals (cat, pigeon,
+  frog) + strong line boil with changing line weight. His pick of the animal: pending.
+

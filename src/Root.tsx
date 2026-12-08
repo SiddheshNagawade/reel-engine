@@ -10,6 +10,7 @@ import {Episode, type EpisodeProps} from './longform/Episode';
 import {GeoVideo, lessonFrames, type GeoProps} from './geometry/GeoVideo';
 import {GeoPart} from './geometry/GeoPart';
 import {lessonParts} from './geometry/lessons';
+import {HandShowcase, BuddyShowcase, BuddyFootage, CastShowcase, WorldShowcase, GamedevShowcase} from './art/Showcase';
 
 // geometry videos shown in the Studio as a folder each: the full video + every question on its own
 const GEO_LESSONS = ['elementary', 'intermediate'];
@@ -89,6 +90,14 @@ export const Root: React.FC = () => (
         ))}
       </Folder>
     ))}
+  </Folder>
+  <Folder name="Art">
+    <Composition id="art-hand" component={HandShowcase} width={1080} height={1920} fps={30} durationInFrames={360} />
+    <Composition id="art-buddy" component={BuddyShowcase} width={1080} height={1920} fps={30} durationInFrames={630} />
+    <Composition id="art-worlds" component={WorldShowcase} width={1080} height={1920} fps={30} durationInFrames={570} />
+    <Composition id="art-cast" component={CastShowcase} width={1080} height={1920} fps={30} durationInFrames={600} />
+    <Composition id="art-buddy-footage" component={BuddyFootage} width={1080} height={1920} fps={30} durationInFrames={180} />
+    <Composition id="art-gamedev" component={GamedevShowcase} width={1080} height={1920} fps={30} durationInFrames={330} />
   </Folder>
   <Composition id="Gallery" component={Gallery} width={1080} height={1920} fps={30} durationInFrames={310} defaultProps={{footage: 'input/gallery.mp4'}} />
   </>

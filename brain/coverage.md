@@ -4,7 +4,7 @@ Generated from scripts/lib/techniques.mjs (`node scripts/editplan.mjs --coverage
 Every technique appears as a checklist line in its pass of every plan.md and must be marked used / not used (with a
 reason) before a render. Rules a computer can measure are also checked on the edit itself (scripts/lib/lint.mjs).
 
-147 techniques · 145 built · 1 still to build: Auto grade with a trained model (Image-Adaptive 3D LUT): PARKED, lost to raw on his footage · 1 parked on purpose (Subject/background separation grade)
+158 techniques · 156 built · 1 still to build: Auto grade with a trained model (Image-Adaptive 3D LUT): PARKED, lost to raw on his footage · 1 parked on purpose (Subject/background separation grade)
 
 | pass | technique | kinds | status | how | from |
 |---|---|---|---|---|---|
@@ -24,6 +24,9 @@ reason) before a render. Rules a computer can measure are also checked on the ed
 | story | Honest claims | reel, vlog, process | ✅ | hook text, VO, name tags from people.json | preferences.md |
 | story | Find active vs idle stretches in hours of footage | process, vlog | ✅ | cutfinder.py activity <clip> | process-videos.md |
 | story | Final stage: his VO + captions, hook, sound, graphics | process | ✅ | timeline "voice" → npm run reel -- <output> with direction.keepTimeline | process-videos.md |
+| story | Gameplay in the first second (no logo, no hello): the most surprising moment of the game is frame 1 | reel, vlog | ✅ | direction.coldOpen on the gameplay moment + hook text | gamedev.md |
+| story | One mechanic / one strange premise per video ("a game where…"), shown not described | reel, vlog | ✅ | pass 0 story lock: write the one-line premise + the shot that proves it | gamedev.md |
+| story | Devlog arc: goal → funny failed tries → breakthrough on a beat → result in real time → next problem as an open loop | reel, vlog | ✅ | gamedev.md "Story shapes" + script template | gamedev.md |
 | cuts | Jump cuts to the best beats | vlog, process | ✅ | vlog: "jumps" + cutfinder.py beats · process: separate segments | craft.md |
 | cuts | Speed ramp into a real-time moment | vlog, process | ✅ | "speed" + "rampTo" + "dur" | process-videos.md |
 | cuts | Time-lapse only for slow progress | vlog, process | ✅ | "speed" / "dur" | preferences.md |
@@ -46,6 +49,7 @@ reason) before a render. Rules a computer can measure are also checked on the ed
 | captions | Hinglish, never translated | reel, vlog | ✅ | clip-N.words.json, hinglish.json | preferences.md |
 | captions | The friends' real inside jokes | vlog | ✅ | ask him; pop / caps text | preferences.md |
 | captions | Never the same text twice on screen | reel, vlog, process | ✅ | captions hide under cards | preferences.md |
+| captions | Hand-lettered captions ('hand' style: Patrick Hand + a boiling red-pencil underline on the spoken word; inside art worlds each world letters its own) | reel, vlog | ✅ | theme captionStyle 'hand' (themeOverride) · art.captions: false keeps the normal style in worlds | src/art/captions.tsx |
 | visuals | Show what he describes | reel, vlog, process | ✅ | chart / UI / image layers | preferences.md |
 | visuals | Props on face/hands (crown, sunglasses, sweat, anger, ?, bulb, tears, hearts) | reel, vlog | ✅ | reel: direction.attach · vlog: gfx {type: "attach", what, near} | motion-graphics skill |
 | visuals | Speech/thought bubbles, labels + arrows, sticky notes | reel, vlog | ✅ | reel: attach bubble/thought/label/note · vlog: gfx {type: "attach", what: bubble/thought/label/note, text, near} / arrow | motion-graphics skill |
@@ -103,12 +107,18 @@ reason) before a render. Rules a computer can measure are also checked on the ed
 | visuals | Search / AI prompt bar types a query with human rhythm, camera dollies in | reel, vlog | ✅ | direction.kit [{use: 'search', at, text, typeWord, icon: search/sparkle, surface: shadcn/glass, theme, bg}] | snapcn search-typing (MIT) |
 | visuals | Long-form: story readable on mute — objects that act instead of text cards | vlog | ✅ | src/longform scenes multiply/same/breakup/versus/fork/year/fish(+map) | his v3 verdict 2026-10-21 |
 | visuals | Geometry construction on a pencil sheet (instruments draw it, camera floats) | reel, vlog, process | ✅ | src/geometry: Lesson API (line/compassTo/arcPair/angleAt protractor/lighten eraser/dim lengths/label solver/connect/step); questions in elementary.ts + intermediate.ts, composition Geo; watch with npm run preview (render bar, per-question cache, live view, his notes: node scripts/notes.mjs <lesson>); his voice: node scripts/geo-voice.mjs <lesson> <recording…>; camera fit is automatic (engine autoFrame), check node scripts/geo-check.mjs <lesson> = 0 to fix; export with node scripts/geo-render.mjs <lesson>; grey graphite only, step pop-ups, no subtitles | his verdicts 2026-11-25, tools 2026-12-08 |
+| visuals | Hand-drawn doodles that draw themselves on his words, lines boiling (circle, arrow, underline, scribble-out, check, note, bubble, hand-written words, any icon redrawn by hand) | reel, vlog, process | ✅ | direction.art.pieces [{use: circle/arrow/underline/cross/check/note/bubble/words/icon…, at, seconds, box/x,y/from,to, text, tool: pencil/marker/crayon, color}] | his ask 2026-12-08 (hand-made, not AI/layout look) |
+| visuals | Doodle animal (wonky cat / pigeon / frog) that reacts like the viewer: shock, laugh, facepalm, celebrate, points, holds a sign, peeks | reel, vlog | ✅ | direction.art.pieces [{use: 'buddy', species: cat/pigeon/frog, at, until, x, y, size, acts: [{act, word, target}], says, saysWord, accessory}] | his ask 2026-12-08 ("an animal, a little abstract and not very correct") |
+| visuals | Art world: the footage itself becomes a pencil sketch / comic / pixel game / riso print / taped scrapbook photo for a beat (morph, wipe or cut in) | reel, vlog | ✅ | direction.art.worlds [{style: sketch/comic/pixel/riso/scrapbook, at, until, enter: morph/wipe/cut, exit, params}] (captions get that world's lettering automatically) | his ask 2026-12-08 (different art styles for different videos) |
+| visuals | World props: comic sound-effect burst (BUG!), pixel HUD (hearts lost, score counting, LEVEL UP), rubber stamp (FIXED · DAY 12) | reel, vlog | ✅ | direction.art.pieces [{use: pow, text, x, y} / {use: hud, hearts, loseWord, score, banner, bannerWord} / {use: stamp, text, x, y}] | game-dev playbook 2026-12-08 |
+| visuals | Before / after polish ("juice"): the same moment flat vs alive, as a wipe or split, hand-labelled | reel, vlog | ✅ | direction.reveals (wipe) or a stage + art pieces words 'before' / 'after' | gamedev.md |
 | layout | Canvas mode: canvas is the base, his footage one layer (card / circle / just him cut out), one camera over all | reel | ✅ | direction.canvas {bg, cam, footage, items} (brain/canvas.md) | canvas.md |
 | layout | Face budget for explainers: face for trust + turning points, graphics for facts (YouTube ~30 % face, max ~12 s; reels: hook + 1 proof line) | reel, vlog | ✅ | brain/explainers.md "Face vs graphics": write the face/graphic map per line in plan.md (layout pass) | explainers.md (measured on youtube-vw4L5sbC7LY + 4 reels) |
 | layout | Footage makes room (shrinks/moves, blurred fill) | reel | ✅ | direction.layouts {at, until, scale, x, y, fill: blur/color} | edit-layers.md |
 | layout | card / split / rotate → full | vlog | ✅ | segment layout | vlog.md |
 | layout | Floating practice cards over a running shot | process | ✅ | timeline cards | process-videos.md |
 | layout | Instagram safe zones | reel | ✅ | positions | skills.md |
+| layout | Gameplay readable on a phone: crop 9:16 around the action, zoom on the character, never a tiny 16:9 window | reel, vlog | ✅ | layouts / kit screen cam (push in to the action) | gamedev.md |
 | connectors | Captions move aside for a visual | reel, vlog | ✅ | reel: direction.captionMoves {at, until, top} · vlog: auto off faces / capPos | edit-layers.md |
 | connectors | Arrow / line from the hero word to its visual | reel, vlog | ✅ | reel: direction.connectors {from, to, label} · vlog: gfx arrow / insert connector | edit-layers.md |
 | depth | Screen recording / page floating behind his head | reel | ✅ | direction.floats [{at, media, crop, behind: true}] | pablo.md |
@@ -155,3 +165,4 @@ reason) before a render. Rules a computer can measure are also checked on the ed
 | viewer | Cover / thumbnail from the best frame | reel, vlog, process | ✅ | .venv/bin/python scripts/heroframe.py <video> <dir> (+ herocut.py for a thumbnail cut-out) | AI-editing blueprint (Jason Cooperson) |
 | viewer | Posting kit: IG caption + YT title/description/tags, cover, audio note, credit, time | reel, vlog, process | ✅ | node scripts/postkit.mjs <name> → output/<name>/<name>-vN.post.md (brain/posting.md) | posting.md |
 | viewer | YouTube upload in 4K | vlog | ✅ | node scripts/vlog.mjs <name> --yt4k | AI-editing blueprint (Jason Cooperson) |
+| viewer | One earned CTA (wishlist / follow) at the end: game key art + hand-written note + the animal pointing, hard cut | reel, vlog | ✅ | art pieces note/words + buddy act 'sign' or 'point'; link in bio / pinned comment (posting.md) | gamedev.md |

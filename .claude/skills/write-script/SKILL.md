@@ -1,6 +1,6 @@
 ---
 name: write-script
-description: Write or improve a script / story for one of Siddhesh's videos (reel, two-part series episode, vlog voice-over, drawing-video VO, YouTube). Use whenever he asks for a script, hooks, "what should I say", a story for footage, VO lines, or when planning a video in the content planner, before he records.
+description: Write or improve a script / story for one of Siddhesh's videos (reel, two-part series episode, vlog voice-over, drawing-video VO, YouTube, game devlog or game promo short). Use whenever he asks for a script, hooks, "what should I say", a story for footage, VO lines, or when planning a video in the content planner, before he records.
 ---
 
 # Write a script (his rules, then the story craft)
@@ -16,6 +16,10 @@ Read first, in this order:
    built from are on the T7 in `references/decoding brands/` (INDEX.md by views) when a beat needs a closer model.
    Idea bank: `brain/ideas/ideas.md` (THE final list; research dump in `brain/ideas/research.md`); history in Claude Doc "Designomics Episode Ideas" (https://claude.ai/artifact/H6jRB9nynFRHAuejHEh4Vh, read with the
    docs connector); series identity: "Designomics Series Bible" (https://claude.ai/artifact/56MNF1JZyqXTEzGuBd7gVY).
+
+5. Any video about his GAME (devlog, promo short, Day N, trailer): `brain/gamedev.md` in full (promo vs devlog, what
+   works / flops, story shapes, hook formulas, the devlog script template, visual grammar with the hand-drawn layer).
+   Facts about the game come only from him ("His game" section); never invent results, numbers or playtester reactions.
 
 ## Long-form output (Designomics): one final file, nothing left for him to write
 - Case study + engagement: longform-scripts.md "Case-study format + engagement" (autocomplete check, comparisons,

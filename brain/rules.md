@@ -304,3 +304,16 @@ sections at the moment of the decision.
   or under the corner pop-up (camera fit), labels have a paper-white rim so a crossing line stops short of the
   letters, and `node scripts/geo-check.mjs <lesson>` must say "0 to fix" (the export refuses otherwise).
 
+## Hand-drawn layer + game-dev videos {visuals,motion,captions,story}
+- His ask 2026-12-08: editing must not look AI-generated, blocky or "layoutish": hand-drawn elements and
+  illustrations, an animated character, "made by a human". Tools: direction.art (brain/handdrawn.md).
+- Hand-drawn lines BOIL: every drawing is redrawn every 2–3 frames slightly differently (line weight too), so even a
+  still circle lives; drawn on with pen speed, never popped in; character poses on twos.
+- The character is an ANIMAL, simple but distinct, "a little abstract and not very correct" (wonky cat / pigeon /
+  frog); one animal becomes the series character once he picks; it reacts like the viewer, at the frame edges.
+- Art worlds (sketch, comic, pixel, riso, scrapbook) are story beats on his words, 1–3 per reel, never a default
+  filter; captions follow the world's lettering at the same size.
+- Game videos (brain/gamedev.md, plan `--genre gamedev`): gameplay in the first second, one mechanic per video,
+  devlog arc (goal → failed tries → breakthrough → result → next problem), before/after juice, gameplay readable on a
+  phone, one earned CTA (wishlist) at the end. Promo shorts sell the game; devlogs sell him making it; never mix.
+

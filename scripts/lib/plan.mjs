@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {libraryRoot} from './paths.mjs';
 import {buildKit} from './kit.mjs';
+import {buildArt} from './art.mjs';
 
 const PUBLIC = path.resolve('public');
 const VIDEO_EXT = /\.(mp4|mov|m4v|webm)$/i;
@@ -442,6 +443,8 @@ export function buildEdit({name, video, duration, silences, words, direction, st
   });
   // ported component kit (remocn + snapcn, src/layers/Vendor.tsx): direction.kit [{use, at, …}], see scripts/lib/kit.mjs
   const {kit, kitCuts, sounds: kitSounds} = buildKit({direction, byIndex, segments, fps, durationInFrames, span, media});
+  // hand-drawn layer (src/art): direction.art {worlds, pieces} → edit.art, see scripts/lib/art.mjs
+  const {art, sounds: artSounds} = buildArt({direction, byIndex, fps, durationInFrames, span});
 
   // 8b. Screen effects: B&W/dark on beats, red burn on angry lines.
   const effects = beatSegs.map((sg) => ({f: sg.outFrame, frames: sg.frames, type: sg.beat?.effect ?? 'mono', end: 'cut'}));
@@ -726,6 +729,14 @@ export function buildEdit({name, video, duration, silences, words, direction, st
   }
   // kit sounds: plain folders (tick, whoosh…) via add, Library families (typing, count, reward, glitch) via libSound
   for (const k of kitSounds) (['click', 'hit', 'pop', 'soft-whoosh', 'tick', 'whoosh'].includes(k.type) ? add : libSound)(k.type, k.f, vol * k.v, k.fade ?? 0);
+  // art sounds: a catalog id (the exact sound for that meaning), a plain folder (tick, pop…) or a Library family
+  for (const a of artSounds) {
+    if (a.id) {
+      const m = catalog.find((x) => x.id === a.id && x.kind === 'sound');
+      if (m && !sfx.some((x) => Math.abs(x.f - a.f) < 6)) sfx.push({src: `assets/library/${m.dir}/sound.mp3`, f: Math.max(0, a.f), volume: vol * a.v * (m.volume ?? 1), fade: a.fade ?? 0});
+      else if (!m) libSound('paper', a.f, vol * a.v, a.fade ?? 0);
+    } else (!a.lib && ['click', 'hit', 'pop', 'soft-whoosh', 'tick', 'whoosh'].includes(a.type) ? add : libSound)(a.type, a.f, vol * a.v, a.fade ?? 0);
+  }
 
   // Pinned open-loop headline: stays at the top until the payoff word, then disappears.
   const banner = direction?.banner?.text
@@ -789,6 +800,7 @@ export function buildEdit({name, video, duration, silences, words, direction, st
     inserts,
     kit,
     kitCuts,
+    art,
     layouts,
     captionMoves,
     hookBehind: !!(direction?.hookBehind && hookText),

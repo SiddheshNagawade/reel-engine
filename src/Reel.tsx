@@ -16,6 +16,8 @@ import {BehindInserts, InsertsLayer, RoomFrame} from './layers/Inserts';
 import {CanvasWorld} from './layers/Canvas';
 import {Probe} from './layers/Probe';
 import {KitCuts, KitLayer} from './layers/Vendor';
+import {ArtWorld, worldAt} from './art/worlds';
+import {ArtPieces} from './art';
 
 // probe: only for the automatic frame review (scripts/review.mjs); measures where text/pictures sit, never in a normal render
 export const Reel: React.FC<{edit: Edit; probe?: boolean}> = ({edit, probe}) => {
@@ -31,19 +33,22 @@ export const Reel: React.FC<{edit: Edit; probe?: boolean}> = ({edit, probe}) => 
             </RoomFrame>
           );
           // canvas mode: the canvas is the base, the footage one layer on it, one camera over all (layers/Canvas.tsx)
-          return edit.canvas ? <CanvasWorld edit={edit} footage={footage} /> : footage;
+          const base = edit.canvas ? <CanvasWorld edit={edit} footage={footage} /> : footage;
+          // art worlds (src/art/worlds.tsx): for a stretch the picture itself becomes a sketch / comic / pixel game…
+          return edit.art?.ranges?.length ? <ArtWorld spec={edit.art}>{base}<BrollLayer edit={edit} /></ArtWorld> : <>{base}<BrollLayer edit={edit} /></>;
         })()}
-        <BrollLayer edit={edit} />
         <TransitionOverlay edit={edit} />
         <KitCuts edit={edit} />
         <EffectOverlay edit={edit} />
-        <FilmTreatment />
+        <ArtFilm edit={edit} />
       </AbsoluteFill>
       {/* Full-screen inserts (counter stage, before/after reveal, card stage) replace the picture; his voice goes on */}
       <InsertsLayer edit={edit} layer="full" />
       <TransitionOverlay edit={edit} top />
       {/* Text sits above the film look so it stays crisp */}
       <Cards edit={edit} />
+      {/* hand-drawn doodles, notes and the doodle animals (src/art), under the captions so words stay readable */}
+      <ArtPieces pieces={edit.art?.pieces} />
       <Captions edit={edit} />
       <Popups edit={edit} />
       <MemeLayer edit={edit} />
@@ -58,6 +63,13 @@ export const Reel: React.FC<{edit: Edit; probe?: boolean}> = ({edit, probe}) => 
       {probe && <Probe />}
     </AbsoluteFill>
   );
+};
+
+// the film look steps back while an art world is on (the world brings its own paper / print texture)
+const ArtFilm: React.FC<{edit: Edit}> = ({edit}) => {
+  const frame = useCurrentFrame();
+  const at = worldAt(edit.art?.ranges, frame, 30);
+  return <FilmTreatment amount={1 - (at?.u ?? 0)} />;
 };
 
 const SoundDesign: React.FC<{edit: Edit}> = ({edit}) => {

@@ -5,6 +5,8 @@ import type {CSSProperties} from 'react';
 import type {CapWord, Edit, Theme} from '../types';
 import {fonts} from './fonts';
 import {style} from '../style';
+import {ArtCaps, type CapSkin} from '../art/captions';
+import {worldAt} from '../art/worlds';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -43,7 +45,10 @@ export const Captions: React.FC<{edit: Edit}> = ({edit}) => {
   const exit = interpolate(frame, [g.f1 - (edit.theme?.captionStyle === 'ghost' ? 6 : 4), g.f1], [1, 0], clamp);
   const props = {words: g.words, current, frame, fps, theme: edit.theme, edit};
 
-  const S = {
+  // inside an art world the captions are lettered in that world (src/art/captions.tsx); same timing, same size
+  const world = edit.art?.captions === false ? null : worldAt(edit.art?.ranges, frame, fps);
+  const skin: CapSkin | null = world && world.u >= 0.5 ? world.r.style : edit.theme?.captionStyle === 'hand' ? 'hand' : null;
+  const STYLES: Record<string, React.FC<P>> = {
     'bold-pop': BoldPop,
     editorial: Editorial,
     'script-accent': ScriptAccent,
@@ -52,7 +57,8 @@ export const Captions: React.FC<{edit: Edit}> = ({edit}) => {
     bubble: Bubble,
     'glow-grad': GlowGrad,
     ghost: Ghost,
-  }[edit.theme?.captionStyle ?? 'bold-pop'] ?? BoldPop;
+  };
+  const S: React.FC<P> = skin ? (q) => <ArtCaps words={q.words} current={q.current} frame={q.frame} fps={q.fps} skin={skin} /> : STYLES[edit.theme?.captionStyle ?? 'bold-pop'] ?? BoldPop;
 
   // A visual can own the caption spot for a while: captions glide to another height (direction.captionMoves).
   const move = captionShift(edit, frame);

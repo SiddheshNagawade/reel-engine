@@ -25,3 +25,6 @@ models/
 
 # local API keys (GIPHY etc.), never in git
 secrets.local.json
+
+# art-style showcase samples: a link to Library/art/samples on the T7 (nothing stored on the Mac)
+public/art-stage

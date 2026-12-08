@@ -19,6 +19,7 @@ briefing refuses to open until every earlier pass is closed (one step at a time,
 ## Step 0: set up and tell him the route
 1. Find the footage (CLAUDE.md "When he says edit the new video"). Decide the kind: `reel` · `vlog` · `process`.
 2. `node scripts/editplan.mjs <name> init --kind <kind>` → `_work/<name>/plan.md`, one section per pass.
+   A video about his game (devlog / promo short): add `--genre gamedev` so every briefing brings brain/gamedev.md.
 3. Tell him in 3–5 lines: the steps ahead, where you'll stop to ask him (the 2 checkpoints), and an honest time
    estimate for each render. Never vanish for hours.
 
@@ -78,6 +79,10 @@ minute). Reach across the whole toolbox, not only text:
   `reveals` (before/after); `stages` (clips as cards); `ui` (chat / notifications / button + cursor); `planes` (3D tilted
   screen); `pushes` (push-through); `connectors`; `bursts`; `layouts` (footage makes room) + `captionMoves`; `coldOpen`;
   `banner`; `hookBehind`; character overlay (`.claude/skills/character-overlay/SKILL.md`). Fields: brain/skills.md.
+- **Hand-drawn layer** (`direction.art`, brain/handdrawn.md): doodles that draw themselves with line boil (circle,
+  arrow, scribble-out, check, note, bubble, hand-written words, any icon redrawn by hand), the doodle animal reacting
+  (cat / pigeon / frog), an art world for a beat (sketch / comic / pixel / riso / scrapbook) and world props (pow
+  burst, pixel HUD, stamp). For a hand-made feel instead of boxes and cards; check them live in Studio folder "Art".
 - **Vlog** (`vlog.json` gfx): sticker (memes, his imported PNG/GIF/SVG), pop, hang (photos), hero intro, counter, arrow,
   circle, tag/name, map, stamp, chapter, zoom (punch + flash), censor, `attach` (the reel's props/bubbles/labels/notes
   stuck to a face: `near: [x, y]` picks the person) and `insert` (chat, notify, cursor, counter, connector, burst,

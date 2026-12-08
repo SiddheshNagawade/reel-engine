@@ -44,9 +44,11 @@ const ASK_TABLE = `| id | for (time · moment) | what I need | kind | Google sea
 
 export const planFile = (work) => path.join(work, 'plan.md');
 
-export function template(name, kind) {
-  const parts = [`# Edit plan: ${name} (${kind})`,
+// genre (optional): adds that genre's playbook to the briefings (e.g. gamedev → brain/gamedev.md), same passes
+export function template(name, kind, genre) {
+  const parts = [`# Edit plan: ${name} (${kind}${genre ? `, ${genre}` : ''})`,
     `Kind: ${kind}`,
+    ...(genre ? [`Genre: ${genre}`] : []),
     '',
     'One pass at a time, in order (brain/edit-layers.md). Each pass ends with a Status line:',
     '`Status: done` (decisions written below it) or `Status: none: <why nothing is needed here>`.',
@@ -58,7 +60,7 @@ export function template(name, kind) {
     ''];
   PASSES.forEach((p, i) => {
     parts.push(`## ${i}. ${p.title} {#${p.id}}`, `> ${p.ask}`, `> First: \`node scripts/editplan.mjs ${name} brief ${p.id}\` (rules, playbook, checklist, Library for this pass)`, '');
-    const list = passTechniques(p.id, kind);
+    const list = passTechniques(p.id, kind, genre);
     if (list.length) {
       parts.push(...list.map((t) => `- [ ] ${t.name}: ${t.when} (how: ${t.how})${t.built ? '' : ' ⚠️ NOT BUILT YET: build it if this video needs it'}`), '');
     }
@@ -90,7 +92,7 @@ export function parse(text) {
     const asks = rows.map((r) => ({id: r[0], moment: r[1], what: r[2], kind: r[3], search: r[4], tags: r.length >= 7 ? r[5] : '', status: r[r.length - 1]}));
     out[id] = {id, status: st?.[1] ?? 'todo', reason: (st?.[2] ?? '').trim(), items, unchecked, badSkips, rows: asks};
   }
-  return {kind, passes: out};
+  return {kind, genre: /^Genre:\s*(\w+)/m.exec(text)?.[1] ?? null, passes: out};
 }
 
 // What still blocks a final render, in plain words.

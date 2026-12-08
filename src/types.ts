@@ -10,6 +10,7 @@ import type {IlloSpec} from './layers/Illos';
 import type {IsoSpec} from './layers/Iso';
 import type {MorphSpec} from './layers/Morph';
 import type {KitItem, KitCut} from './layers/vendor/kit-types';
+import type {ArtSpec} from './art/types';
 // Everything is in output-timeline frames unless named src*.
 export type Segment = {srcFrame: number; outFrame: number; frames: number; zoom: number; freeze?: boolean; wb?: [number, number, number]};
 export type CapWord = {w: string; f0: number; f1: number; emph: boolean};
@@ -22,7 +23,7 @@ export type Meme = {f: number; frames: number; sound: string | null; visual: str
 export type Effect = {f: number; frames: number; type: 'mono' | 'dark' | 'rage'; end: 'fade' | 'cut'};
 
 export type TextCard = {f: number; frames: number; text: string; mode: 'typewriter' | 'wave' | 'slam' | 'title'; bg?: 'white' | 'black' | 'accent' | 'blur'; accentWord?: string; size?: number; speed?: number; color?: string; glow?: boolean};
-export type CaptionStyle = 'bold-pop' | 'editorial' | 'script-accent' | 'condensed-stack' | 'highlight-box' | 'bubble' | 'glow-grad' | 'ghost';
+export type CaptionStyle = 'bold-pop' | 'editorial' | 'script-accent' | 'condensed-stack' | 'highlight-box' | 'bubble' | 'glow-grad' | 'ghost' | 'hand';
 export type TransitionType = 'whip' | 'zoomblur' | 'flash' | 'lightleak' | 'tilt3d' | 'leakwhite' | 'morph';
 export type Theme = {
   topic: string;
@@ -101,6 +102,7 @@ export type CaptionMove = {f: number; frames: number; top?: number; scale?: numb
 export type Edit = {
   inserts?: Insert[];
   kit?: KitItem[]; // ported remocn/snapcn components (layers/Vendor.tsx, direction.kit)
+  art?: ArtSpec | null; // hand-drawn layer (src/art): worlds (sketch/comic/pixel/riso/scrapbook), doodles, doodle animals (direction.art → scripts/lib/art.mjs)
   kitCuts?: KitCut[]; // ported cut transitions between two of his shots (whip-pan, zoom-blur, page-turn, glitch-cut)
   layouts?: RoomLayout[];
   captionMoves?: CaptionMove[];
