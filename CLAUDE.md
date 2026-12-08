@@ -45,7 +45,12 @@ It is the step-by-step route and nothing in it is optional. The short version:
 - Drive (when attached): `/Volumes/T7 Shield/ReelEngine/` → `inbox/`, `projects/`, `output/<reel>/` (versions), `_work/<reel>/` (transcripts, direction.json, selects.mp4, faces.json, versions/), `meme-sources/` (raw meme compilations).
 - The Mac is scratch space only: temp files are deleted after each render. Never leave clutter on the Mac.
 - **Library on the T7**: `/Volumes/T7 Shield/ReelEngine/Library/` → `stickers/`, `sounds/` (INDEX.md), `music/`, `rejected/` (never use), `wanted/`, `catalog.json` (tags = when to use; git backup in `brain/library-catalog.json`). Files a render needs are staged into public/ only during the render, then removed. Only `public/assets/library/fonts/` stays on the Mac.
-- **Mac = the system only** (code, node_modules, .venv, Whisper model, fonts, film grain). If the T7 is unplugged, work/output fall back to the Mac and `syncToDrive()` moves them to the drive on the next run.
+- **The Mac stays empty (2026-12-08): it keeps only the code, fonts and film grain.** Even the heavy program parts live on the T7:
+  node_modules, `.venv`, `.venv-mlx`, `.venv-tts`, `models/` and `~/.cache/huggingface` (Whisper, TTS voices) are links into
+  `ReelEngine-System.sparsebundle` (a Mac-format container on the T7, opened at `/Volumes/ReelEngine-System`).
+  `sh scripts/sysdisk.sh` opens it (npm scripts and every Claude session do this by themselves); `npm run eject` closes it
+  and ejects the T7. Without the T7 nothing runs: say "plug in the T7", never reinstall anything onto the Mac.
+  New installs (npm/pip/models) write through the links, so they land on the T7 too.
 - **Toolbox on the T7**: `toolbox/repos/` = open-source video/animation code we may reuse (Remotion components, shot recipes,
   isometric figures…), mapped in `brain/toolbox.md` (HAVE / PORT / IDEA per pass). `node scripts/toolbox.mjs find|list|fetch`.
 - Look: `style.json` (caption sizes are PERFECT; don't change them). Spelling fixes: `hinglish.json`. Usage history (avoid repeats): `brain/usage.json`.

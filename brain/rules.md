@@ -206,8 +206,13 @@ sections at the moment of the decision.
 - Give honest ETAs before long renders (~2–2.5 h for a 10-min vlog on this Mac); watch renders by file growth.
 
 ## Files, storage, versions {all}
-- ALL data on the T7 (Library, _work, output, inbox, projects, references, meme-sources). The Mac keeps only the system;
-  temp files are deleted after every render; nothing new is written to the Mac when the T7 is unplugged.
+- ALL data on the T7 (Library, _work, output, inbox, projects, references, meme-sources). The Mac keeps only the code,
+  fonts and film grain; temp files are deleted after every render; nothing new is written to the Mac when the T7 is unplugged.
+- The Mac stays empty, tools included (2026-12-08: "I want most of the MacBook to be free always"): node_modules, the
+  Python environments, models/ and the AI-model cache live in ReelEngine-System.sparsebundle on the T7 (the project only
+  holds links; `sh scripts/sysdisk.sh` opens it, `npm run eject` before unplugging). Anything big that a new tool needs
+  (models, environments, caches, downloads) goes there or on the T7, never on the Mac. No T7 = no editing; never
+  reinstall onto the Mac to get around it.
 - Never overwrite a version: output/<name>/<name>-vN.mp4 + CHANGELOG.md entry saying exactly what changed.
 - Only stage my own files in git; another chat may be working in the same folder.
 

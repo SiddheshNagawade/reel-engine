@@ -4,6 +4,8 @@ work
 public/input
 inbox
 .venv
+.venv-mlx
+.venv-tts
 projects
 .DS_Store
 ._*
@@ -21,7 +23,8 @@ src/edits/*.json
 # Media library lives on the T7 (Library/); only the fonts (program files) stay in the repo.
 public/assets/library/*
 !public/assets/library/fonts/
-models/
+# models/ is a link into ReelEngine-System on the T7 (scripts/sysdisk.sh)
+/models
 
 # local API keys (GIPHY etc.), never in git
 secrets.local.json

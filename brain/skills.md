@@ -310,3 +310,13 @@ Halftone/riso dots are 1-px points: judge worlds at full size (a `--scale 0.35` 
 When: hand-made feel, devlogs, diary/journey videos, explaining by pointing. When NOT: every reel by default (a world
 is a story beat), over his face, several doodles at once, Designomics long-form (its look is modern type + 3D depth).
 
+## Tools on the T7: ReelEngine-System container (scripts/sysdisk.sh), 2026-12-08
+- What: node_modules, `.venv`, `.venv-mlx`, `.venv-tts`, `models/` and `~/.cache/huggingface` are links into
+  `/Volumes/ReelEngine-System`, an APFS sparse container stored at `<T7>/ReelEngine/ReelEngine-System.sparsebundle`
+  (APFS because exFAT can't hold symlinks/permissions that venvs and node_modules need). It grows as needed (max 80 GB).
+- Open: `sh scripts/sysdisk.sh` (or `npm run sys`); runs by itself before `npm run studio|preview|reel|render|editor|char|watch`
+  and at the start of every Claude session in this project. Status: `sh scripts/sysdisk.sh status`.
+- Unplugging: `npm run eject` closes the container, then ejects the T7 (it lists what still uses it if Studio is open).
+- When a script fails with "Cannot find module" / missing `.venv/bin/python`: the container is closed → run sysdisk.sh;
+  if the T7 is not plugged in, ask him to plug it in. Never `npm install` / `pip install` onto the Mac to work around it.
+- New heavy things (a model, a new venv, a cache): create them inside /Volumes/ReelEngine-System and link them in.

@@ -380,4 +380,9 @@ visual scenes (multiply, same, breakup, versus, fork, year), underwater fish + r
   abstract and not very correct"; and hand-drawn animation should JITTER: "the same lines are drawn but they are not
   same… even if the circle stays in one place, it feels like it is moving". → three wonky animals (cat, pigeon,
   frog) + strong line boil with changing line weight. His pick of the animal: pending.
-
+- Storage (2026-12-08): "please shift all these things which are on this MacBook to this drive… I want most of the
+  MacBook to be free always. I don't want to keep data on it." → the tools moved too: node_modules, .venv, .venv-mlx,
+  .venv-tts, models/ and the ~/.cache/huggingface models (≈ 20 GB) now live in ReelEngine-System.sparsebundle on the
+  T7 (Mac-format container, because the T7's exFAT can't hold the links these tools need); the Mac keeps links only.
+  Opened by scripts/sysdisk.sh (npm pre-scripts + the Claude session hook), closed with `npm run eject`. Rule: rules.md
+  "Files, storage, versions".
