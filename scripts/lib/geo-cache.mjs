@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {spawn} from 'node:child_process';
 import {renderMedia, selectComposition, makeCancelSignal} from '@remotion/renderer';
 import {cachedBundle} from '../render.mjs';
 import {workRoot} from './paths.mjs';
@@ -97,11 +98,27 @@ export async function plan(lesson) {
   const audioKey = crypto.createHash('md5').update(code).update(JSON.stringify(rel({sfx: L.sfx, voice: L.voice}, 0, false))).update(String(segs.at(-1).f1)).digest('hex').slice(0, 12);
   return {lesson, fps: FPS, frames: segs.at(-1).f1, segs, audio: `audio.${audioKey}.wav`};
 }
+/** a small 720p copy of a rendered question for the preview page (≈10× lighter than the final-quality file, quick on
+ *  a phone); the export still uses the full-quality file */
+export const lightName = (f) => f.replace(/\.mp4$/, '.light.mp4');
+export async function makeLight(lesson, file) {
+  const dir = cacheDir(lesson), src = path.join(dir, file), out = path.join(dir, lightName(file)), tmp = out.replace(/\.mp4$/, '.tmp.mp4');
+  if (fs.existsSync(out) || !fs.existsSync(src)) return;
+  const ff = (await import('ffmpeg-static')).default;
+  await new Promise((res, rej) => {
+    const p = spawn(ff, ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-vf', 'scale=1280:-2', '-c:v', 'libx264', '-preset', 'veryfast',
+      '-crf', '27', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', tmp], {stdio: 'ignore'});
+    p.on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exit ${c}`))));
+  });
+  fs.renameSync(tmp, out);
+}
+
 /** live state of each question: done (file there), rendering (a live process holds its lock; progress 0..1) or todo */
 export function refresh(st) {
   const dir = cacheDir(st.lesson);
   for (const s of st.segs) {
     const out = path.join(dir, s.file);
+    s.light = fs.existsSync(path.join(dir, lightName(s.file)));
     if (fs.existsSync(out)) { s.state = 'done'; s.progress = 1; continue; }
     let pid = 0;
     try { pid = Number(fs.readFileSync(out + '.lock', 'utf8')); } catch {}
@@ -112,7 +129,7 @@ export function refresh(st) {
 }
 /** old files of a question (an earlier key) go; the cache keeps only what the current video uses */
 function prune(st) {
-  const keep = new Set(st.segs.map((s) => s.file).concat(st.audio));
+  const keep = new Set(st.segs.flatMap((s) => [s.file, lightName(s.file)]).concat(st.audio));
   for (const f of fs.readdirSync(cacheDir(st.lesson))) {
     if (keep.has(f) || f.startsWith('.')) continue;
     const base = f.replace(/\.(tmp\.mp4|mp4\.lock|mp4\.progress)$/, '.mp4');
@@ -159,6 +176,7 @@ export async function fill(lesson, {shouldStop = () => false, log = console.log}
             outputLocation: out.replace(/\.mp4$/, '.tmp.mp4'), timeoutInMilliseconds: 120000,
             onProgress: ({progress}) => { if (Date.now() - lastW > 1500) (lastW = Date.now()), fs.writeFileSync(out + '.progress', progress.toFixed(3)); }});
           fs.renameSync(out.replace(/\.mp4$/, '.tmp.mp4'), out);
+          await makeLight(lesson, s.file).catch((e) => log(`  light copy of ${s.id} failed: ${e.message}`));
           break;
         } catch (e) {
           fs.rmSync(out.replace(/\.mp4$/, '.tmp.mp4'), {force: true});

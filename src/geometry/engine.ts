@@ -137,12 +137,32 @@ export class Lesson {
   /** a spoken line: the actions inside start with it; the next line waits for both the words and the actions */
   say(text: string, fn?: () => void, gap = 0.35) {
     const t0 = this.t;
-    const rec = VOICE[this.name]?.lines[this.subs.length];
-    const words = rec ? rec[1] - rec[0] : speechSec(text);
-    if (rec) this.voice.push({t: t0, from: rec[0], to: rec[1]});
+    const rec = this.voiceFor(text);
+    let words = speechSec(text);
+    if (rec) {
+      words = 0;
+      for (const [from, to] of rec.parts ?? [[rec.from, rec.to]]) {
+        this.voice.push({t: t0 + words, from, to});
+        words += to - from;
+      }
+    }
     this.subs.push({t0, t1: t0 + words, text});
     fn?.();
     this.t = Math.max(this.t, t0 + words) + gap;
+  }
+  /** his recording of this line (voice.ts): matched by text, a few lines ahead at most, so an added/removed line
+   *  doesn't shift the rest */
+  private vi = 0;
+  private voiceFor(text: string) {
+    const lines = VOICE[this.name]?.lines;
+    if (!lines) return undefined;
+    for (let j = this.vi; j < Math.min(lines.length, this.vi + 6); j++) {
+      if (lines[j].text === text) {
+        this.vi = j + 1;
+        return lines[j].miss ? undefined : lines[j];
+      }
+    }
+    return undefined;
   }
   /** run actions faster (recap of a technique already explained) */
   fast(k: number, fn: () => void) {

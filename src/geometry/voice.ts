@@ -1,7 +1,12 @@
-// HIS RECORDED VOICE, per lesson (filled after he records; until then every line uses an estimated length).
-// `lines[i]` = [start, end] in seconds inside `src` for the i-th L.say() line of that lesson, in script order.
-// When present, each line lasts exactly as long as he speaks it, the animation inside that line starts with
-// his words, and his clip plays there: the whole video re-times itself to the voice (no hand re-timing).
-// Fill it with: node scripts/geo-voice.mjs <lesson> <recording>  (aligns the transcript to the script lines).
-export type VoiceLines = {src: string; lines: [number, number][]};
-export const VOICE: Record<string, VoiceLines | undefined> = {};
+// HIS RECORDED VOICE, per lesson (written by: node scripts/geo-voice.mjs <lesson> <recording…>; until then every line
+// uses an estimated length and the video is silent apart from effects).
+// Each entry = one spoken L.say() line: its text and where he says it in `src` (seconds). Lines are matched by TEXT, so
+// adding or removing a line later keeps the rest of the recording in place; a line whose wording changed (or that he
+// skipped) falls back to the estimated length (geo-voice lists those). When present, each line lasts exactly as long
+// as he speaks it, the animation inside it starts with his words, and his voice plays there.
+import data from './voice.json';
+
+// miss: not found in the recording; parts: the pieces played when a long pause inside the line was cut out
+export type VoiceLine = {text: string; from: number; to: number; parts?: [number, number][]; miss?: boolean};
+export type VoiceLines = {src: string; lines: VoiceLine[]};
+export const VOICE = data as Record<string, VoiceLines | undefined>;
